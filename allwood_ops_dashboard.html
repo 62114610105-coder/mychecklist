@@ -1,0 +1,231 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .section { margin-bottom: 1.5rem; }
+  .section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); cursor: pointer; user-select: none; }
+  .check-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .check-item:first-child { padding-top: 0; }
+  .checkbox { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--color-border-secondary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.15s; }
+  .checkbox.done { background: #1D9E75; border-color: #1D9E75; }
+  .check-label { font-size: 14px; color: var(--color-text-primary); line-height: 1.5; }
+  .check-label.done { color: var(--color-text-tertiary); text-decoration: line-through; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 20px; margin-left: 6px; }
+  .badge-urgent { background: #FCEBEB; color: #A32D2D; }
+  .badge-delivery { background: #E6F1FB; color: #185FA5; }
+  .badge-coord { background: #FAEEDA; color: #854F0B; }
+  .progress-bar-wrap { background: var(--color-background-secondary); border-radius: 99px; height: 6px; margin-top: 10px; overflow: hidden; }
+  .progress-bar { height: 6px; background: #1D9E75; border-radius: 99px; transition: width 0.3s; }
+  .progress-label { font-size: 12px; color: var(--color-text-secondary); margin-top: 6px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+  .tab { font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+  .tab.active { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-primary); }
+  .job-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 10px 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green { background: #1D9E75; }
+  .dot-amber { background: #EF9F27; }
+  .dot-red { background: #E24B4A; }
+  .dot-gray { background: #888780; }
+  .job-info { flex: 1; }
+  .job-name { font-size: 14px; color: var(--color-text-primary); font-weight: 500; }
+  .job-meta { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .job-status { font-size: 12px; font-weight: 500; }
+  .status-green { color: #0F6E56; }
+  .status-amber { color: #854F0B; }
+  .status-red { color: #A32D2D; }
+  .status-gray { color: #5F5E5A; }
+  .add-btn { width: 100%; padding: 8px; border: 0.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-md); background: transparent; color: var(--color-text-secondary); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; }
+  .add-btn:hover { background: var(--color-background-secondary); }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+  .stat-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .stat-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .stat-sub { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  input[type="text"] { width: 100%; padding: 8px 12px; font-size: 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); margin-bottom: 8px; }
+  select { padding: 6px 10px; font-size: 13px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); }
+  .row { display: flex; gap: 8px; align-items: center; }
+</style>
+
+<h2 class="sr-only">Allwood Operations Dashboard — Daily checklist, job tracker, and delivery coordination</h2>
+
+<div style="padding: 1rem 0 0.5rem;">
+
+  <div class="stat-grid" id="statGrid"></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('morning')"><i class="ti ti-sun" aria-hidden="true"></i> เช้า</button>
+    <button class="tab" onclick="switchTab('jobs')"><i class="ti ti-clipboard-list" aria-hidden="true"></i> งาน</button>
+    <button class="tab" onclick="switchTab('delivery')"><i class="ti ti-truck" aria-hidden="true"></i> ส่งงาน</button>
+    <button class="tab" onclick="switchTab('issues')"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ปัญหา</button>
+  </div>
+
+  <div class="panel active" id="panel-morning">
+    <div class="section">
+      <div class="section-title"><i class="ti ti-sun" aria-hidden="true"></i> Morning check — ทำทุกเช้า</div>
+      <div class="card" id="morningList"></div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="morningProgress" style="width:0%"></div></div>
+      <div class="progress-label" id="morningLabel">0 / 0 รายการ</div>
+    </div>
+    <div class="section">
+      <div class="section-title"><i class="ti ti-moon" aria-hidden="true"></i> End of day — ก่อนเลิกงาน</div>
+      <div class="card" id="eveningList"></div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="eveningProgress" style="width:0%"></div></div>
+      <div class="progress-label" id="eveningLabel">0 / 0 รายการ</div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-jobs">
+    <div class="section">
+      <div class="section-title"><i class="ti ti-clipboard-list" aria-hidden="true"></i> สถานะงานวันนี้</div>
+      <div id="jobList"></div>
+      <button class="add-btn" onclick="sendPrompt('ช่วยเพิ่มงานใหม่ในระบบ Allwood — ระบุชื่องาน ฝ่ายที่รับผิดชอบ และกำหนดส่ง')"><i class="ti ti-plus" aria-hidden="true"></i> เพิ่มงานใหม่ ↗</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-delivery">
+    <div class="section">
+      <div class="section-title"><i class="ti ti-truck" aria-hidden="true"></i> แผนการจัดส่ง</div>
+      <div id="deliveryList"></div>
+      <button class="add-btn" onclick="sendPrompt('ช่วยวางแผนการจัดส่งงาน Allwood — ระบุลูกค้า ที่อยู่ ช่วงเวลา และประเภทรถที่ต้องการ')"><i class="ti ti-plus" aria-hidden="true"></i> เพิ่มรายการส่งงาน ↗</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-issues">
+    <div class="section">
+      <div class="section-title"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ปัญหาและการ escalate</div>
+      <div id="issueList"></div>
+      <button class="add-btn" onclick="sendPrompt('ช่วยร่างข้อความแจ้งปัญหาเพื่อ escalate ให้ทีมที่เกี่ยวข้อง Allwood')"><i class="ti ti-plus" aria-hidden="true"></i> แจ้งปัญหาใหม่ ↗</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const morningChecks = [
+  { id: 'mc1', text: 'ดูงานทั้งหมดที่ต้องส่งวันนี้', badge: null },
+  { id: 'mc2', text: 'เช็คงานค้างจากเมื่อวาน', badge: null },
+  { id: 'mc3', text: 'ระบุงานที่เสี่ยง delay วันนี้', badge: 'urgent' },
+  { id: 'mc4', text: 'ติดต่อฝ่ายขาย — ถามงานที่ยังไม่ลงผลิต', badge: 'coord' },
+  { id: 'mc5', text: 'เช็ครถ / messenger สำหรับงานส่งวันนี้', badge: 'delivery' },
+  { id: 'mc6', text: 'ดูงานส่งพรุ่งนี้ล่วงหน้า', badge: 'delivery' },
+];
+const eveningChecks = [
+  { id: 'ec1', text: 'อัปเดตสถานะงานทุกชิ้นในระบบ', badge: null },
+  { id: 'ec2', text: 'แจ้งงานที่ยังไม่เสร็จหรือมีความเสี่ยง', badge: 'urgent' },
+  { id: 'ec3', text: 'ยืนยันรถ / logistics สำหรับงานส่งพรุ่งนี้', badge: 'delivery' },
+  { id: 'ec4', text: 'สรุปปัญหาวันนี้และแนวทางแก้ไขให้หัวหน้า', badge: 'coord' },
+];
+
+const jobs = [
+  { name: 'ชุดตู้ครัว — คุณสมชาย', meta: 'ฝ่ายผลิต · กำหนดส่ง 5 มิ.ย.', status: 'กำลังผลิต', dot: 'amber' },
+  { name: 'โต๊ะทำงาน 3 ชุด — บริษัท ABC', meta: 'ฝ่ายผลิต · กำหนดส่ง 6 มิ.ย.', status: 'รอวัสดุ', dot: 'red' },
+  { name: 'ชั้นวางของ — คุณมาลี', meta: 'QC · กำหนดส่ง 7 มิ.ย.', status: 'QC แล้ว', dot: 'green' },
+  { name: 'ประตูบานเลื่อน — คุณวิชัย', meta: 'ออกแบบ · กำหนดส่ง 10 มิ.ย.', status: 'รอ approve', dot: 'gray' },
+];
+
+const deliveries = [
+  { name: 'ชั้นวางของ — คุณมาลี', meta: 'วันนี้ 14:00 · รถ Allwood', status: 'พร้อมส่ง', dot: 'green' },
+  { name: 'ชุดตู้ครัว — คุณสมชาย', meta: 'พรุ่งนี้ 10:00 · Lalamove', status: 'ยังไม่จอง', dot: 'red' },
+];
+
+const issues = [
+  { name: 'วัสดุสำหรับโต๊ะทำงานยังไม่มาส่ง', meta: 'แจ้งวันนี้ · ผู้รับผิดชอบ: จัดซื้อ', status: 'กำลังติดตาม', dot: 'amber' },
+];
+
+const checked = {};
+
+function badgeHTML(type) {
+  if (!type) return '';
+  const map = { urgent: ['urgent','ด่วน'], delivery: ['delivery','ส่งงาน'], coord: ['coord','ประสาน'] };
+  const [cls, label] = map[type];
+  return `<span class="badge badge-${cls}">${label}</span>`;
+}
+
+function renderChecklist(items, containerId, progressId, labelId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = items.map(item => `
+    <div class="check-item" onclick="toggle('${item.id}','${progressId}','${labelId}','${containerId}')" id="row-${item.id}">
+      <div class="checkbox" id="cb-${item.id}">
+        <i class="ti ti-check" style="font-size:12px;color:#fff;display:none" id="ic-${item.id}" aria-hidden="true"></i>
+      </div>
+      <span class="check-label" id="lbl-${item.id}">${item.text}${badgeHTML(item.badge)}</span>
+    </div>
+  `).join('');
+  updateProgress(items, progressId, labelId);
+}
+
+function toggle(id, progressId, labelId, containerId) {
+  checked[id] = !checked[id];
+  const cb = document.getElementById('cb-'+id);
+  const ic = document.getElementById('ic-'+id);
+  const lbl = document.getElementById('lbl-'+id);
+  if (checked[id]) {
+    cb.classList.add('done'); ic.style.display='block'; lbl.classList.add('done');
+  } else {
+    cb.classList.remove('done'); ic.style.display='none'; lbl.classList.remove('done');
+  }
+  const listId = containerId === 'morningList' ? morningChecks : eveningChecks;
+  updateProgress(listId, progressId, labelId);
+  updateStats();
+}
+
+function updateProgress(items, progressId, labelId) {
+  const done = items.filter(i => checked[i.id]).length;
+  const pct = items.length ? Math.round(done/items.length*100) : 0;
+  document.getElementById(progressId).style.width = pct+'%';
+  document.getElementById(labelId).textContent = `${done} / ${items.length} รายการ (${pct}%)`;
+}
+
+function renderJobList(items, containerId) {
+  const container = document.getElementById(containerId);
+  const dotClass = { green:'dot-green', amber:'dot-amber', red:'dot-red', gray:'dot-gray' };
+  const statusClass = { green:'status-green', amber:'status-amber', red:'status-red', gray:'status-gray' };
+  container.innerHTML = items.map(j => `
+    <div class="job-card">
+      <div class="status-dot ${dotClass[j.dot]}"></div>
+      <div class="job-info">
+        <div class="job-name">${j.name}</div>
+        <div class="job-meta">${j.meta}</div>
+      </div>
+      <div class="job-status ${statusClass[j.dot]}">${j.status}</div>
+    </div>
+  `).join('');
+}
+
+function updateStats() {
+  const mDone = morningChecks.filter(i => checked[i.id]).length;
+  const eDone = eveningChecks.filter(i => checked[i.id]).length;
+  const redJobs = jobs.filter(j => j.dot === 'red').length;
+  const stats = [
+    { label: 'Morning check', value: `${mDone}/${morningChecks.length}`, sub: 'รายการ' },
+    { label: 'End of day', value: `${eDone}/${eveningChecks.length}`, sub: 'รายการ' },
+    { label: 'งานทั้งหมด', value: jobs.length, sub: 'ชิ้น' },
+    { label: 'ต้องติดตาม', value: redJobs, sub: 'รายการ' },
+  ];
+  document.getElementById('statGrid').innerHTML = stats.map(s => `
+    <div class="stat-card">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-sub">${s.sub}</div>
+    </div>
+  `).join('');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+}
+
+renderChecklist(morningChecks, 'morningList', 'morningProgress', 'morningLabel');
+renderChecklist(eveningChecks, 'eveningList', 'eveningProgress', 'eveningLabel');
+renderJobList(jobs, 'jobList');
+renderJobList(deliveries, 'deliveryList');
+renderJobList(issues, 'issueList');
+updateStats();
+</script>
